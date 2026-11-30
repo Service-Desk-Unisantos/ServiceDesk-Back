@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, logout
+from django.contrib.auth.models import update_last_login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
@@ -67,6 +68,8 @@ class LoginView(APIView):
                 {"detail": "Usuário ou senha incorretos."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
+        # Login por JWT não passa pelo login() do Django, então registra o último acesso aqui.
+        update_last_login(None, user)
         return Response(_tokens_para_usuario(user))
 
 
